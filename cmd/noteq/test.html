@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>noteq test</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 640px; margin: 2rem auto; padding: 0 1rem; }
+    label { display: block; margin-top: 0.5rem; }
+    input, textarea { width: 100%; box-sizing: border-box; }
+    button { margin-top: 0.75rem; margin-right: 0.5rem; }
+    pre { background: #f4f4f4; padding: 1rem; overflow: auto; }
+  </style>
+</head>
+<body>
+  <h1>noteq manual test</h1>
+  <label>Title <input id="title" value="Sample"></label>
+  <label>Body <textarea id="body" rows="3">Hello from test page</textarea></label>
+  <button id="create">Create</button>
+  <button id="list">List</button>
+  <label>Note ID <input id="noteId" type="number" value="1"></label>
+  <button id="get">Get</button>
+  <button id="update">Update</button>
+  <button id="del">Delete</button>
+  <pre id="out">Ready.</pre>
+  <script>
+    const out = document.getElementById('out');
+    const log = (x) => { out.textContent = typeof x === 'string' ? x : JSON.stringify(x, null, 2); };
+    const payload = () => ({ title: title.value, body: body.value });
+    document.getElementById('create').onclick = async () => {
+      const r = await fetch('/api/notes', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload()) });
+      log({ status: r.status, body: await r.json() });
+    };
+    document.getElementById('list').onclick = async () => {
+      const r = await fetch('/api/notes');
+      log({ status: r.status, body: await r.json() });
+    };
+    document.getElementById('get').onclick = async () => {
+      const r = await fetch('/api/notes/' + noteId.value);
+      log({ status: r.status, body: await r.json() });
+    };
+    document.getElementById('update').onclick = async () => {
+      const r = await fetch('/api/notes/' + noteId.value, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload()) });
+      log({ status: r.status, body: await r.json() });
+    };
+    document.getElementById('del').onclick = async () => {
+      const r = await fetch('/api/notes/' + noteId.value, { method: 'DELETE' });
+      log({ status: r.status, body: r.status === 204 ? '(no content)' : await r.text() });
+    };
+  </script>
+</body>
+</html>
